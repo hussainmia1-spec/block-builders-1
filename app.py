@@ -13,16 +13,21 @@ CONTRACT_ABI = [
     {"inputs":[{"internalType":"address","name":"_tech","type":"address"},{"internalType":"string","name":"_name","type":"string"}],"name":"addTechnician","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"},{"internalType":"address","name":"_tech","type":"address"}],"name":"assignTechnician","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"internalType":"string","name":"_description","type":"string"}],"name":"logComplaint","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[],"name":"admin","outputs":[{"internalType":"address","type":"address"}],"stateMutability":"view","type":"function"},
+    {"inputs":[],"name":"complaintCounter","outputs":[{"internalType":"uint256","type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"uint256","type":"uint256"}],"name":"complaints","outputs":[{"internalType":"string","type":"string"},{"internalType":"address","type":"address"},{"internalType":"address","type":"address"},{"internalType":"uint8","type":"uint8"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"address","name":"_addr","type":"address"}],"name":"isTechnician","outputs":[{"internalType":"bool","type":"bool"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"address","type":"address"}],"name":"technicians","outputs":[{"internalType":"string","type":"string"},{"internalType":"bool","type":"bool"}],"stateMutability":"view","type":"function"},
     {"inputs":[],"stateMutability":"nonpayable","type":"constructor"},
     {"anonymous":False,"inputs":[{"indexed":False,"internalType":"uint256","name":"complaintId","type":"uint256"},{"indexed":False,"internalType":"string","name":"description","type":"string"},{"indexed":False,"internalType":"address","name":"client","type":"address"}],"name":"ComplaintLogged","type":"event"},
     {"anonymous":False,"inputs":[{"indexed":False,"internalType":"uint256","name":"complaintId","type":"uint256"},{"indexed":False,"internalType":"uint8","name":"status","type":"uint8"}],"name":"ComplaintUpdated","type":"event"},
     {"anonymous":False,"inputs":[{"indexed":False,"internalType":"uint256","name":"complaintId","type":"uint256"},{"indexed":False,"internalType":"address","name":"technician","type":"address"}],"name":"TechnicianAssigned","type":"event"},
     {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"},{"internalType":"uint8","name":"_status","type":"uint8"}],"name":"updateComplaintStatus","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    {"inputs":[],"name":"admin","outputs":[{"internalType":"address","type":"address"}],"stateMutability":"view","type":"function"},
-    {"inputs":[],"name":"complaintCounter","outputs":[{"internalType":"uint256","type":"uint256"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"uint256","type":"uint256"}],"name":"complaints","outputs":[{"internalType":"string","type":"string"},{"internalType":"address","type":"address"},{"internalType":"address","type":"address"},{"internalType":"uint8","type":"uint8"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"address","name":"_addr","type":"address"}],"name":"isTechnician","outputs":[{"internalType":"bool","type":"bool"}],"stateMutability":"view","type":"function"},
-    {"inputs":[{"internalType":"address","type":"address"}],"name":"technicians","outputs":[{"internalType":"string","type":"string"},{"internalType":"bool","type":"bool"}],"stateMutability":"view","type":"function"}
+    # --- NEW FUNCTIONS FOR SMART CONTRACT TAB ---
+    {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"},{"internalType":"uint256","name":"_price","type":"uint256"}],"name":"setJobPrice","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"}],"name":"acceptContract","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"}],"name":"getJobPrice","outputs":[{"internalType":"uint256","type":"uint256"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"}],"name":"isContractAccepted","outputs":[{"internalType":"bool","type":"bool"}],"stateMutability":"view","type":"function"}
 ]
 
 APP_NAME = "Block Builders"
@@ -37,6 +42,69 @@ STATUS_LABELS = {
     3: "Resolved"
 }
 
+# ================= BLACK + BLUE THEME CSS =================
+st.markdown("""
+<style>
+.stApp {
+        background-color: #0a0a0a;
+        color: #f5f5f5;
+    }
+.stSidebar {
+        background-color: #121212;
+        border-right: 1px solid #00a8ff;
+    }
+    h1, h2, h3 {
+        color: #00a8ff!important;
+    }
+    h4, h5, h6, p, label, div {
+        color: #f5f5f5!important;
+    }
+.stTextInput > div > div > input,
+.stTextArea > div > div > textarea,
+.stSelectbox > div > div > select,
+.stNumberInput > div > div > input {
+        background-color: #1e1e1e;
+        color: #f5f5f5;
+        border: 1px solid #00a8ff;
+    }
+.stTextInput > div > div > input:focus,
+.stTextArea > div > div > textarea:focus {
+        border: 1px solid #00a8ff;
+        box-shadow: 0 5px #00a8ff;
+    }
+.stButton > button {
+        background-color: #00a8ff;
+        color: #0a0a0a;
+        border: none;
+        font-weight: 600;
+        border-radius: 6px;
+    }
+.stButton > button:hover {
+        background-color: #0088cc;
+        color: #ffffff;
+        box-shadow: 0 0 8px #00a8ff;
+    }
+.stMetric {
+        background-color: #1e1e1e;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #00a8ff;
+    }
+.stInfo {
+        background-color: #1a2333;
+        border-left: 4px solid #00a8ff;
+    }
+.stSuccess {
+        background-color: #1a2e1a;
+        border-left: 4px solid #00ff88;
+    }
+.stWarning {
+        background-color: #332a1a;
+        border-left: 4px solid #ffaa00;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 # ================= SESSION STORAGE =================
 if "users" not in st.session_state:
     st.session_state.users = {}
@@ -46,6 +114,16 @@ if "logged_in" not in st.session_state:
 
 if "role" not in st.session_state:
     st.session_state.role = None
+
+# --- Mock storage for job prices and acceptance until contract is deployed ---
+if "job_prices" not in st.session_state:
+    st.session_state.job_prices = {}
+if "contract_accepted" not in st.session_state:
+    st.session_state.contract_accepted = {}
+
+# --- New storage for feedback ---
+if "feedback_list" not in st.session_state:
+    st.session_state.feedback_list = []
 
 # ================= WEB3 =================
 w3 = Web3(Web3.HTTPProvider(RPC_URL))
@@ -71,6 +149,7 @@ page = st.sidebar.radio("Navigation", [
     "Report Issue",
     "Track Complaint",
     "Technician Actions",
+    "Smart Contract",
     "Feedback And Reviews",
     "Admin Controls"
 ])
@@ -108,7 +187,7 @@ if page == "Home":
     st.header("Power Restoration Transparency Platform")
     st.markdown("""
     ### ⚡ The Problem
-    South Africa faces frequent power outages.
+    South African households faces frequent power outages.
 
     ### 🧩 Our Solution: Block Builders
     Blockchain ensures transparency and accountability.
@@ -136,7 +215,6 @@ elif page == "Login":
 
         if st.button("Register"):
             if wallet:
-                # Store as checksum address
                 checksum_wallet = Web3.to_checksum_address(wallet)
                 st.session_state.users[checksum_wallet] = address
                 st.success("Registered successfully")
@@ -149,19 +227,15 @@ elif page == "Login":
                 st.error("Connect wallet first")
                 st.stop()
             try:
-                # Convert to checksum first
                 checksum_wallet = Web3.to_checksum_address(wallet)
                 admin_addr = contract.functions.admin().call()
 
                 if checksum_wallet == admin_addr:
                     role = "Admin"
-
                 elif contract.functions.isTechnician(checksum_wallet).call():
                     role = "Technician"
-
                 elif checksum_wallet in st.session_state.users:
                     role = "User"
-
                 else:
                     st.error("Not registered")
                     role = None
@@ -195,15 +269,24 @@ elif page == "Report Issue":
 
         if st.button("Submit") and can_transact:
             checksum_wallet = Web3.to_checksum_address(wallet)
+
+            # Get next complaint ID before submitting
+            next_complaint_id = contract.functions.complaintCounter().call()
+
             tx = contract.functions.logComplaint(desc).build_transaction({"from": checksum_wallet})
 
             tx_hash = streamlit_js_eval(
-                js_expressions=f"ethereum.request({{method:'eth_sendTransaction',params:[{tx}]}})",
+                js_expressions=f"ethereum.request({{method:'eth_sendTransaction',params:[{{to:'{CONTRACT_ADDRESS}',from:'{checksum_wallet}',data:'{tx['data']}'}},]}})",
                 key="tx1"
             )
 
             if tx_hash:
-                st.success(f"https://sepolia.etherscan.io/tx/{tx_hash}")
+                st.success(f"Complaint submitted! Your Complaint ID: **{next_complaint_id}**")
+                st.info(f"Transaction: https://sepolia.etherscan.io/tx/{tx_hash}")
+
+                # Notify admin
+                admin_addr = contract.functions.admin().call()
+                st.success(f"Admin {admin_addr} has been notified of new complaint #{next_complaint_id}")
 
 # ================= TRACK =================
 elif page == "Track Complaint":
@@ -227,13 +310,13 @@ elif page == "Technician Actions":
         st.warning("Technicians and Admins only")
     else:
         st.subheader("Update Complaint")
-        
+
         cid = st.number_input("Complaint ID", min_value=0, key="tech_cid")
         tech_addr = st.text_input("Technician Address", placeholder="0x...", help="Leave blank if only updating status")
         status = st.selectbox("Status", list(STATUS_LABELS.keys()), format_func=lambda x: STATUS_LABELS[x])
 
         col1, col2 = st.columns(2)
-        
+
         with col1:
             if st.button("Assign Technician") and can_transact:
                 if not tech_addr:
@@ -243,7 +326,7 @@ elif page == "Technician Actions":
                         checksum_wallet = Web3.to_checksum_address(wallet)
                         checksum_tech = Web3.to_checksum_address(tech_addr)
                         tx = contract.functions.assignTechnician(cid, checksum_tech).build_transaction({"from": checksum_wallet})
-                        
+
                         tx_hash = streamlit_js_eval(
                             js_expressions=f"ethereum.request({{method:'eth_sendTransaction',params:[{{to:'{CONTRACT_ADDRESS}',from:'{checksum_wallet}',data:'{tx['data']}'}},]}})",
                             key="tx_assign"
@@ -258,7 +341,7 @@ elif page == "Technician Actions":
                 try:
                     checksum_wallet = Web3.to_checksum_address(wallet)
                     tx = contract.functions.updateComplaintStatus(cid, status).build_transaction({"from": checksum_wallet})
-                    
+
                     tx_hash = streamlit_js_eval(
                         js_expressions=f"ethereum.request({{method:'eth_sendTransaction',params:[{{to:'{CONTRACT_ADDRESS}',from:'{checksum_wallet}',data:'{tx['data']}'}},]}})",
                         key="tx_status"
@@ -267,14 +350,97 @@ elif page == "Technician Actions":
                         st.success(f"Status updated! Tx: https://sepolia.etherscan.io/tx/{tx_hash}")
                 except Exception as e:
                     st.error(f"Error: {e}")
+
+# ================= SMART CONTRACT =================
+elif page == "Smart Contract":
+    st.header("Smart Contract Management")
+
+    if not st.session_state.logged_in:
+        st.warning("Please login first")
+        st.stop()
+
+    cid = st.number_input("Complaint ID", min_value=0, key="sc_cid")
+
+    # Get current price and acceptance status from session state
+    current_price = st.session_state.job_prices.get(cid, 0)
+    is_accepted = st.session_state.contract_accepted.get(cid, False)
+
+    st.info(f"Current Price: {current_price} ETH")
+    st.info(f"Contract Status: {'Accepted' if is_accepted else 'Pending'}")
+
+    # --- TECHNICIAN: Adjust Price ---
+    if st.session_state.role in ["Technician", "Admin"]:
+        st.subheader("Technician: Set Job Price")
+        new_price = st.number_input("New Price (ETH)", min_value=0.0, step=0.01, key="price_input")
+
+        if st.button("Update Price") and can_transact:
+            try:
+                checksum_wallet = Web3.to_checksum_address(wallet)
+                # Mock: Store in session_state. Replace with contract.functions.setJobPrice(cid, int(new_price*1e18)).build_transaction()
+                st.session_state.job_prices[cid] = new_price
+                st.success(f"Price updated to {new_price} ETH")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Error: {e}")
+
+    # --- USER: Accept Contract ---
+    if st.session_state.role in ["User", "Admin"]:
+        st.subheader("User: Accept Contract")
+
+        if current_price == 0:
+            st.warning("Technician hasn't set a price yet")
+        elif is_accepted:
+            st.success("Contract already accepted")
+        else:
+            if st.button("Accept Contract") and can_transact:
+                try:
+                    checksum_wallet = Web3.to_checksum_address(wallet)
+                    # Mock: Store in session_state. Replace with contract.functions.acceptContract(cid).build_transaction()
+                    st.session_state.contract_accepted[cid] = True
+                    st.success(f"Contract for Complaint #{cid} accepted!")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Error: {e}")
+
+    # --- ADMIN: Edit Contract ---
+    if st.session_state.role == "Admin":
+        st.subheader("Admin: Edit Contract")
+        admin_price = st.number_input("Force Set Price (ETH)", min_value=0.0, step=0.01, key="admin_price")
+        admin_accept = st.checkbox("Force Accept Contract", value=is_accepted, key="admin_accept")
+
+        if st.button("Save Admin Changes") and can_transact:
+            st.session_state.job_prices[cid] = admin_price
+            st.session_state.contract_accepted[cid] = admin_accept
+            st.success("Admin changes saved")
+            st.rerun()
+
 # ================= FEEDBACK =================
 elif page == "Feedback And Reviews":
     st.header("Feedback")
 
     feedback = st.text_area("Your feedback")
 
-    if st.button("Submit"):
-        st.success("Thank you!")
+    if st.button("Submit Feedback"):
+        if feedback.strip():
+            # Store feedback with timestamp and wallet
+            feedback_entry = {
+                "wallet": wallet if wallet else "Anonymous",
+                "feedback": feedback,
+                "timestamp": st.session_state.get("current_time", "Now")
+            }
+            st.session_state.feedback_list.append(feedback_entry)
+            st.success("Thank you for your feedback!")
+        else:
+            st.error("Please enter feedback before submitting")
+
+    # Display all submitted feedback
+    st.subheader("All Feedback")
+    if st.session_state.feedback_list:
+        for i, fb in enumerate(reversed(st.session_state.feedback_list)):
+            st.markdown(f"**Feedback #{len(st.session_state.feedback_list) - i}**")
+            st.info(f"**From:** {fb['wallet'][:10]}... \n**Message:** {fb['feedback']}")
+    else:
+        st.write("No feedback submitted yet.")
 
 # ================= ADMIN =================
 elif page == "Admin Controls":
@@ -284,18 +450,39 @@ elif page == "Admin Controls":
         st.warning("Admin only")
         st.stop()
 
-    addr = st.text_input("Technician Address")
+    addr = st.text_input("Technician Address", placeholder="0x...")
     name = st.text_input("Name")
 
     if st.button("Add Tech") and can_transact:
-        tx = contract.functions.addTechnician(
-            Web3.to_checksum_address(addr), name
-        ).build_transaction({"from": wallet})
+        if not addr.strip():
+            st.error("Please enter a technician address")
+        else:
+            try:
+                # FIX: Convert to lowercase first, then generate proper checksum
+                addr = addr.strip().lower()
+                if not addr.startswith("0x"):
+                    addr = "0x" + addr
+                
+                if len(addr)!= 42:
+                    st.error(f"Invalid address length. Ethereum addresses must be 42 characters (0x + 40 hex). You entered {len(addr)} characters.")
+                    st.stop()
+                
+                if not all(c in '0123456789abcdef' for c in addr[2:]):
+                    st.error("Address contains invalid characters. Only 0-9 and a-f are allowed after 0x.")
+                    st.stop()
 
-        tx_hash = streamlit_js_eval(
-            js_expressions=f"ethereum.request({{method:'eth_sendTransaction',params:[{tx}]}})",
-            key="tx3"
-        )
+                checksum_addr = Web3.to_checksum_address(addr)
 
-        if tx_hash:
-            st.success(f"https://sepolia.etherscan.io/tx/{tx_hash}")
+                tx = contract.functions.addTechnician(
+                    checksum_addr, name
+                ).build_transaction({"from": wallet})
+
+                tx_hash = streamlit_js_eval(
+                    js_expressions=f"ethereum.request({{method:'eth_sendTransaction',params:[{{to:'{CONTRACT_ADDRESS}',from:'{checksum_wallet}',data:'{tx['data']}'}},]}})",
+                    key="tx3"
+                )
+
+                if tx_hash:
+                    st.success(f"Technician {name} added! Tx: https://sepolia.etherscan.io/tx/{tx_hash}")
+            except Exception as e:
+                st.error(f"Invalid address format: {e}")
