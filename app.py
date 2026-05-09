@@ -4,7 +4,7 @@ import streamlit as st
 from web3 import Web3
 from streamlit_js_eval import streamlit_js_eval
 
-# ================= CONFIG - HARDCODED TO FIX IMPORT ERROR =================
+# ================= CONFIG =================
 RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com"
 SEPOLIA_CHAIN_ID = "0xaa36a7"
 CONTRACT_ADDRESS = "0x2e6E5c4040Ed0D8aDdaAf39bc8dc8924d3CC9226"
@@ -23,7 +23,6 @@ CONTRACT_ABI = [
     {"anonymous":False,"inputs":[{"indexed":False,"internalType":"uint256","name":"complaintId","type":"uint256"},{"indexed":False,"internalType":"uint8","name":"status","type":"uint8"}],"name":"ComplaintUpdated","type":"event"},
     {"anonymous":False,"inputs":[{"indexed":False,"internalType":"uint256","name":"complaintId","type":"uint256"},{"indexed":False,"internalType":"address","name":"technician","type":"address"}],"name":"TechnicianAssigned","type":"event"},
     {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"},{"internalType":"uint8","name":"_status","type":"uint8"}],"name":"updateComplaintStatus","outputs":[],"stateMutability":"nonpayable","type":"function"},
-    # --- NEW FUNCTIONS FOR SMART CONTRACT TAB ---
     {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"},{"internalType":"uint256","name":"_price","type":"uint256"}],"name":"setJobPrice","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"}],"name":"acceptContract","outputs":[],"stateMutability":"nonpayable","type":"function"},
     {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"}],"name":"getJobPrice","outputs":[{"internalType":"uint256","type":"uint256"}],"stateMutability":"view","type":"function"},
@@ -59,18 +58,41 @@ st.markdown("""
     h4, h5, h6, p, label, div {
         color: #f5f5f5!important;
     }
+/* Input fields */
 .stTextInput > div > div > input,
 .stTextArea > div > div > textarea,
-.stSelectbox > div > div > select,
 .stNumberInput > div > div > input {
         background-color: #1e1e1e;
-        color: #f5f5f5;
+        color: #e0e0e0!important;
         border: 1px solid #00a8ff;
     }
+/* Selectbox main field */
+.stSelectbox > div > div > select,
+.stSelectbox > div > div > div {
+        background-color: #1e1e1e;
+        color: #e0e0e0!important;
+        border: 1px solid #00a8ff;
+    }
+
+/* FIX: Force dropdown popup */
+[data-baseweb="popover"] [role="listbox"] {
+        background-color: #ffffff!important;
+        color: #000!important;
+    }
+[data-baseweb="popover"] [role="option"] {
+        background-color: #ffffff!important;
+        color: #000!important;
+    }
+[data-baseweb="popover"] [role="option"]:hover,
+[data-baseweb="popover"] [role="option"][aria-selected="true"] {
+        background-color: #00a8ff!important;
+        color: #ffffff!important;
+    }
+
 .stTextInput > div > div > input:focus,
 .stTextArea > div > div > textarea:focus {
         border: 1px solid #00a8ff;
-        box-shadow: 0 5px #00a8ff;
+        box-shadow: 0 0 5px #00a8ff;
     }
 .stButton > button {
         background-color: #00a8ff;
@@ -115,15 +137,17 @@ if "logged_in" not in st.session_state:
 if "role" not in st.session_state:
     st.session_state.role = None
 
-# --- Mock storage for job prices and acceptance until contract is deployed ---
 if "job_prices" not in st.session_state:
     st.session_state.job_prices = {}
 if "contract_accepted" not in st.session_state:
     st.session_state.contract_accepted = {}
 
-# --- New storage for feedback ---
 if "feedback_list" not in st.session_state:
     st.session_state.feedback_list = []
+
+# NEW: Store admin notifications here
+if "admin_notifications" not in st.session_state:
+    st.session_state.admin_notifications = []
 
 # ================= WEB3 =================
 w3 = Web3(Web3.HTTPProvider(RPC_URL))
@@ -143,15 +167,8 @@ st.write(DESCRIPTION)
 
 # ================= SIDEBAR =================
 page = st.sidebar.radio("Navigation", [
-    "Home",
-    "Login",
-    "Dashboard",
-    "Report Issue",
-    "Track Complaint",
-    "Technician Actions",
-    "Smart Contract",
-    "Feedback And Reviews",
-    "Admin Controls"
+    "Home", "Login", "Dashboard", "Report Issue", "Track Complaint",
+    "Technician Actions", "Smart Contract", "Feedback And Reviews", "Admin Controls"
 ])
 
 # ================= WALLET =================
@@ -182,7 +199,7 @@ else:
 
 st.sidebar.write(f"Wallet: {wallet if wallet else 'Not connected'}")
 
-# ================= HOME =================
+# ================= PAGES =================
 if page == "Home":
     st.header("Power Restoration Transparency Platform")
     st.markdown("""
@@ -204,15 +221,12 @@ if page == "Home":
     - Trust
     """)
 
-# ================= LOGIN =================
 elif page == "Login":
     st.header("User Access")
-
     option = st.radio("Choose Option", ["Login", "Register"])
 
     if option == "Register":
         address = st.text_input("House Address")
-
         if st.button("Register"):
             if wallet:
                 checksum_wallet = Web3.to_checksum_address(wallet)
@@ -232,7 +246,7 @@ elif page == "Login":
 
                 if checksum_wallet == admin_addr:
                     role = "Admin"
-                elif contract.functions.isTechnician(checksum_wallet).call():
+                elif contract.functions.isTechnician(checksum_wallet).call() or checksum_wallet == admin_addr:
                     role = "Technician"
                 elif checksum_wallet in st.session_state.users:
                     role = "User"
@@ -248,17 +262,13 @@ elif page == "Login":
             except Exception as e:
                 st.error(f"Login error: {e}")
 
-# ================= DASHBOARD =================
 elif page == "Dashboard":
     st.header("System Overview")
-
     total = contract.functions.complaintCounter().call()
     admin = contract.functions.admin().call()
-
     st.metric("Total Complaints", total)
     st.info(f"Admin: {admin}")
 
-# ================= REPORT =================
 elif page == "Report Issue":
     st.header("Report Issue")
 
@@ -270,7 +280,7 @@ elif page == "Report Issue":
         if st.button("Submit") and can_transact:
             checksum_wallet = Web3.to_checksum_address(wallet)
 
-            # Get next complaint ID before submitting
+            # Get ID before transaction
             next_complaint_id = contract.functions.complaintCounter().call()
 
             tx = contract.functions.logComplaint(desc).build_transaction({"from": checksum_wallet})
@@ -281,38 +291,47 @@ elif page == "Report Issue":
             )
 
             if tx_hash:
-                st.success(f"Complaint submitted! Your Complaint ID: **{next_complaint_id}**")
+                st.success(f"✅ Complaint submitted successfully!")
+                st.info(f"**Your Complaint ID: {next_complaint_id}**")
+                st.code(f"Save this ID: {next_complaint_id}")
                 st.info(f"Transaction: https://sepolia.etherscan.io/tx/{tx_hash}")
 
-                # Notify admin
-                admin_addr = contract.functions.admin().call()
-                st.success(f"Admin {admin_addr} has been notified of new complaint #{next_complaint_id}")
+                # NEW: Save notification for admin to see in Admin Controls
+                notification = {
+                    "id": next_complaint_id,
+                    "description": desc,
+                    "submitter": checksum_wallet,
+                    "tx_hash": tx_hash
+                }
+                st.session_state.admin_notifications.append(notification)
+                st.info("Admin has been notified under Admin Controls tab")
 
-# ================= TRACK =================
 elif page == "Track Complaint":
     st.header("Track Complaint")
-
     cid = st.number_input("Complaint ID", min_value=0)
 
     if st.button("Check"):
         data = contract.functions.complaints(cid).call()
-
         st.info(f"Issue: {data[0]}")
         st.info(f"Client: {data[1]}")
         st.info(f"Technician: {data[2]}")
-        st.success(STATUS_LABELS[data[3]])
+        st.success(f"Status: {STATUS_LABELS[data[3]]}")
 
-# ================= TECHNICIAN =================
 elif page == "Technician Actions":
     st.header("Technician Panel")
 
-    if st.session_state.role not in ["Technician", "Admin"]:
+    admin_addr = contract.functions.admin().call()
+    is_tech = False
+    if wallet:
+        checksum_wallet = Web3.to_checksum_address(wallet)
+        is_tech = contract.functions.isTechnician(checksum_wallet).call() or checksum_wallet == admin_addr
+
+    if not is_tech:
         st.warning("Technicians and Admins only")
     else:
         st.subheader("Update Complaint")
-
         cid = st.number_input("Complaint ID", min_value=0, key="tech_cid")
-        tech_addr = st.text_input("Technician Address", placeholder="0x...", help="Leave blank if only updating status")
+        tech_addr = st.text_input("Technician Address", placeholder="0x...")
         status = st.selectbox("Status", list(STATUS_LABELS.keys()), format_func=lambda x: STATUS_LABELS[x])
 
         col1, col2 = st.columns(2)
@@ -351,89 +370,71 @@ elif page == "Technician Actions":
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-# ================= SMART CONTRACT =================
 elif page == "Smart Contract":
     st.header("Smart Contract Management")
-
     if not st.session_state.logged_in:
         st.warning("Please login first")
         st.stop()
 
     cid = st.number_input("Complaint ID", min_value=0, key="sc_cid")
-
-    # Get current price and acceptance status from session state
     current_price = st.session_state.job_prices.get(cid, 0)
     is_accepted = st.session_state.contract_accepted.get(cid, False)
 
     st.info(f"Current Price: {current_price} ETH")
     st.info(f"Contract Status: {'Accepted' if is_accepted else 'Pending'}")
 
-    # --- TECHNICIAN: Adjust Price ---
-    if st.session_state.role in ["Technician", "Admin"]:
+    admin_addr = contract.functions.admin().call()
+    is_tech = False
+    if wallet:
+        checksum_wallet = Web3.to_checksum_address(wallet)
+        is_tech = contract.functions.isTechnician(checksum_wallet).call() or checksum_wallet == admin_addr
+
+    if is_tech:
         st.subheader("Technician: Set Job Price")
         new_price = st.number_input("New Price (ETH)", min_value=0.0, step=0.01, key="price_input")
-
         if st.button("Update Price") and can_transact:
-            try:
-                checksum_wallet = Web3.to_checksum_address(wallet)
-                # Mock: Store in session_state. Replace with contract.functions.setJobPrice(cid, int(new_price*1e18)).build_transaction()
-                st.session_state.job_prices[cid] = new_price
-                st.success(f"Price updated to {new_price} ETH")
-                st.rerun()
-            except Exception as e:
-                st.error(f"Error: {e}")
+            st.session_state.job_prices[cid] = new_price
+            st.success(f"Price updated to {new_price} ETH")
+            st.rerun()
 
-    # --- USER: Accept Contract ---
     if st.session_state.role in ["User", "Admin"]:
         st.subheader("User: Accept Contract")
-
         if current_price == 0:
             st.warning("Technician hasn't set a price yet")
         elif is_accepted:
             st.success("Contract already accepted")
         else:
             if st.button("Accept Contract") and can_transact:
-                try:
-                    checksum_wallet = Web3.to_checksum_address(wallet)
-                    # Mock: Store in session_state. Replace with contract.functions.acceptContract(cid).build_transaction()
-                    st.session_state.contract_accepted[cid] = True
-                    st.success(f"Contract for Complaint #{cid} accepted!")
-                    st.rerun()
-                except Exception as e:
-                    st.error(f"Error: {e}")
+                st.session_state.contract_accepted[cid] = True
+                st.success(f"Contract for Complaint #{cid} accepted!")
+                st.rerun()
 
-    # --- ADMIN: Edit Contract ---
     if st.session_state.role == "Admin":
         st.subheader("Admin: Edit Contract")
         admin_price = st.number_input("Force Set Price (ETH)", min_value=0.0, step=0.01, key="admin_price")
         admin_accept = st.checkbox("Force Accept Contract", value=is_accepted, key="admin_accept")
-
         if st.button("Save Admin Changes") and can_transact:
             st.session_state.job_prices[cid] = admin_price
             st.session_state.contract_accepted[cid] = admin_accept
             st.success("Admin changes saved")
             st.rerun()
 
-# ================= FEEDBACK =================
 elif page == "Feedback And Reviews":
     st.header("Feedback")
-
     feedback = st.text_area("Your feedback")
 
     if st.button("Submit Feedback"):
         if feedback.strip():
-            # Store feedback with timestamp and wallet
             feedback_entry = {
                 "wallet": wallet if wallet else "Anonymous",
                 "feedback": feedback,
-                "timestamp": st.session_state.get("current_time", "Now")
+                "timestamp": "Now"
             }
             st.session_state.feedback_list.append(feedback_entry)
             st.success("Thank you for your feedback!")
         else:
             st.error("Please enter feedback before submitting")
 
-    # Display all submitted feedback
     st.subheader("All Feedback")
     if st.session_state.feedback_list:
         for i, fb in enumerate(reversed(st.session_state.feedback_list)):
@@ -442,14 +443,30 @@ elif page == "Feedback And Reviews":
     else:
         st.write("No feedback submitted yet.")
 
-# ================= ADMIN =================
 elif page == "Admin Controls":
     st.header("Admin Panel")
-
     if st.session_state.role!= "Admin":
         st.warning("Admin only")
         st.stop()
 
+    # NEW: Show admin notifications
+    st.subheader("🚨 New Complaint Notifications")
+    if st.session_state.admin_notifications:
+        for i, notif in enumerate(reversed(st.session_state.admin_notifications)):
+            with st.expander(f"Complaint #{notif['id']} - {notif['submitter'][:10]}..."):
+                st.write(f"**ID:** {notif['id']}")
+                st.write(f"**Description:** {notif['description']}")
+                st.write(f"**Submitted by:** {notif['submitter']}")
+                st.write(f"**TX:** https://sepolia.etherscan.io/tx/{notif['tx_hash']}")
+                if st.button(f"Mark as Read #{notif['id']}", key=f"read_{i}"):
+                    st.session_state.admin_notifications.pop(len(st.session_state.admin_notifications) - 1 - i)
+                    st.rerun()
+    else:
+        st.info("No new complaints")
+
+    st.divider()
+
+    st.subheader("Add Technician")
     addr = st.text_input("Technician Address", placeholder="0x...")
     name = st.text_input("Name")
 
@@ -458,31 +475,29 @@ elif page == "Admin Controls":
             st.error("Please enter a technician address")
         else:
             try:
-                # FIX: Convert to lowercase first, then generate proper checksum
                 addr = addr.strip().lower()
                 if not addr.startswith("0x"):
                     addr = "0x" + addr
-                
+
                 if len(addr)!= 42:
-                    st.error(f"Invalid address length. Ethereum addresses must be 42 characters (0x + 40 hex). You entered {len(addr)} characters.")
+                    st.error(f"Invalid address length. You entered {len(addr)} characters.")
                     st.stop()
-                
+
                 if not all(c in '0123456789abcdef' for c in addr[2:]):
-                    st.error("Address contains invalid characters. Only 0-9 and a-f are allowed after 0x.")
+                    st.error("Address contains invalid characters.")
                     st.stop()
 
                 checksum_addr = Web3.to_checksum_address(addr)
+                checksum_admin = Web3.to_checksum_address(wallet)
 
-                tx = contract.functions.addTechnician(
-                    checksum_addr, name
-                ).build_transaction({"from": wallet})
+                tx = contract.functions.addTechnician(checksum_addr, name).build_transaction({"from": checksum_admin})
 
                 tx_hash = streamlit_js_eval(
-                    js_expressions=f"ethereum.request({{method:'eth_sendTransaction',params:[{{to:'{CONTRACT_ADDRESS}',from:'{checksum_wallet}',data:'{tx['data']}'}},]}})",
+                    js_expressions=f"ethereum.request({{method:'eth_sendTransaction',params:[{{to:'{CONTRACT_ADDRESS}',from:'{checksum_admin}',data:'{tx['data']}'}},]}})",
                     key="tx3"
                 )
 
                 if tx_hash:
                     st.success(f"Technician {name} added! Tx: https://sepolia.etherscan.io/tx/{tx_hash}")
             except Exception as e:
-                st.error(f"Invalid address format: {e}")
+                st.error(f"Error: {e}")
